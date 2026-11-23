@@ -57,6 +57,36 @@ resource "aws_route_table_association" "public-rt-assoc"{
     depends_on = [aws_route_table.Public-rt]
 }
 
+######## Private Route Table for AZ1 (ap-south-2a)
+
+# Private Route Table AZ1 (ap-south-2a)
+resource "aws_route_table" "Pvt-rt-AZ1"{
+    vpc_id = aws_vpc.vpc.id
+    tags = {
+        Name = "Pvt-rt-AZ1"
+    }
+    depends_on = [aws_vpc.vpc]
+}
+
+# Associate Private Route Table with Private Subnets
+resource "aws_route_table_association" "priv-rt-assoc-web"{
+    count = length(var.webcidr)
+    subnet_id = aws_subnet.PvtSub-web[0].id
+    route_table_id = aws_route_table.Pvt-rt-AZ1.id
+}
+
+resource "aws_route_table_association" "priv-rt-assoc-app"{
+    count = length(var.appcidr)
+    subnet_id = aws_subnet.PvtSub-app[0].id
+    route_table_id = aws_route_table.Pvt-rt-AZ1.id
+}
+
+resource "aws_route_table_association" "priv-rt-assoc-db"{
+    count = length(var.dbcidr)
+    subnet_id = aws_subnet.PvtSub-db[0].id
+    route_table_id = aws_route_table.Pvt-rt-AZ1.id
+}
+
 ####### NAT Gateways 
 
 # Elastic IP for NAT Gateway A
@@ -113,22 +143,7 @@ resource "aws_subnet" "PvtSub-web"{
 }
 
 
-# Private Route Table
-resource "aws_route_table" "Pvt-rt-web"{
-    vpc_id = aws_vpc.vpc.id
-    tags = {
-        Name = "Pvt-rt-web"
-    }
-    depends_on = [aws_vpc.vpc]
-}
 
-# Associate Private Route Table with Private Subnets
-resource "aws_route_table_association" "priv-rt-assoc-web"{
-    count = length(var.webcidr)
-    subnet_id = aws_subnet.PvtSub-web[count.index].id
-    route_table_id = aws_route_table.Pvt-rt-web.id
-    depends_on = [aws_route_table.Pvt-rt-web]
-}
 
 ####### Application Server
 
