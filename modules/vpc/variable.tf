@@ -5,7 +5,13 @@ variable "PubSubnet" {
 variable "AZone" {
     type = list(string)
 }
-variable "PvtSubnet" {
+variable "webcidr"{
+    type = list(string)
+}
+variable "appcidr"{
+    type = list(string)
+}
+variable "dbcidr"{
     type = list(string)
 }
 variable "anywhere_cidr" {}
