@@ -21,8 +21,11 @@ terraform{
     }
 }
 
+### VPC Modules
+
 module "vpc"{
     source = "./modules/vpc/"
+
     vpc_cidr = var.vpc-cidr
     PubSubnet = var.PubSubnet
     AZone = var.AZone
@@ -30,6 +33,17 @@ module "vpc"{
     appcidr = var.appcidr
     dbcidr = var.dbcidr
     anywhere_cidr = var.anywhere_cidr
-
 }
+
+### Security Groups Modules
+
+module "security_groups"{
+    source = "./modules/security_groups/"
+
+    vpc_id = module.vpc.VPC-ID
+    webcidr = var.webcidr
+    appcidr = var.appcidr
+    dbcidr = var.dbcidr
+    anywhere_cidr = var.anywhere_cidr
+}   
 
