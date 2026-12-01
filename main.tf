@@ -4,19 +4,19 @@ provider "aws"{
 }
 
 # creating s3 bucket
-#resource "aws_s3_bucket" "remotetf"{
+# resource "aws_s3_bucket" "remotetf"{
 #    bucket = var.s3_bucket
 #    tags = {
 #        Name = "remotetf"
 #    }
-#}
+# }
 
 # backend for remote S3 tfstate file
 terraform{
     backend "s3" {
-        bucket = "3-tier-app106"
+        bucket = "3-tier-app132"
         key = "3-tier-app.tfstate"
-        region = "ap-south-2"
+        region = "ap-southeast-2"
         
     }
 }
@@ -46,4 +46,16 @@ module "security_groups"{
     dbcidr = var.dbcidr
     anywhere_cidr = var.anywhere_cidr
 }   
+
+##### EC2 Machines 
+# aws ssm start-session --target <instanceID> --region <region> 
+
+module "compute"{
+    source = "./modules/compute/"
+
+    pub-sb-ids = module.vpc.pub-sb-ids[*]
+    web-sg = module.security_groups.web-sg-ID
+    web-sb-ids = module.vpc.web-sb-ids[*]
+    ami_id = var.ami_id
+}
 

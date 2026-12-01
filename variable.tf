@@ -18,3 +18,4 @@ variable "dbcidr"{
     type = list(string)
 }
 variable "anywhere_cidr" {}
+variable "ami_id" {}
