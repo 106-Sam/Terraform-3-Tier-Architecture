@@ -1,0 +1,46 @@
+#!/bin/bash
+set -euo pipefail
+
+export DEBIAN_FRONTEND=noninteractive
+apt-get update -y
+apt-get install -y python3-venv python3-pip
+
+install -d -o ubuntu -g ubuntu /opt/flaskapp
+cat > /opt/flaskapp/app.py <<'PYTHON_APP'
+${app_source}
+PYTHON_APP
+cat > /opt/flaskapp/requirements.txt <<'PYTHON_REQUIREMENTS'
+${requirements}
+PYTHON_REQUIREMENTS
+chown ubuntu:ubuntu /opt/flaskapp/app.py
+chown ubuntu:ubuntu /opt/flaskapp/requirements.txt
+
+python3 -m venv /opt/flaskapp/.venv
+/opt/flaskapp/.venv/bin/pip install --upgrade pip
+/opt/flaskapp/.venv/bin/pip install -r /opt/flaskapp/requirements.txt
+
+cat > /etc/systemd/system/flaskapp.service <<'SERVICE'
+[Unit]
+Description=Flask application for the three-tier demo
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+User=ubuntu
+Group=ubuntu
+WorkingDirectory=/opt/flaskapp
+Environment="PATH=/opt/flaskapp/.venv/bin"
+Environment="AWS_REGION=${aws_region}"
+Environment="DB_HOST=${db_host}"
+Environment="DB_NAME=${db_name}"
+Environment="DB_SECRET_ARN=${secret_arn}"
+ExecStart=/opt/flaskapp/.venv/bin/gunicorn --workers 2 --bind 0.0.0.0:8080 --access-logfile - --error-logfile - app:app
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
+SERVICE
+
+systemctl daemon-reload
+systemctl enable --now flaskapp

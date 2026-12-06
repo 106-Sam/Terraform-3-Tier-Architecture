@@ -1,8 +1,23 @@
 variable "ami_id" {}
-variable "web-sg" {}
-variable "pub-sb-ids"{
-    type = list(string)
+variable "aws_region" {
+  type = string
 }
+variable "vpc_id" {
+  type = string
+}
+variable "alb-sg" {}
+variable "pub-sb-ids" {
+  type = list(string)
+}
+variable "web-sg" {}
 variable "web-sb-ids" {
-    type = list(string)
+  type = list(string)
+}
+variable "app-sg" {}
+variable "app-sb-ids" {
+  type = list(string)
+}
+variable "db-sg" {}
+variable "db-sb-ids" {
+  type = list(string)
 }
